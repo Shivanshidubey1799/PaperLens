@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperLens – read research papers faster</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F8;--card:#fff;--ink:#1C2A33;--mut:#5B6B76;--acc:#2F6F8F;--hl:#F6DD6B;--line:#D7DFE4}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1A21;--card:#16242D;--ink:#E4ECF0;--mut:#93A4AE;--acc:#6FB3D2;--hl:#6B5A12;--line:#2A3B46}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}h1{font:600 30px/1.1 Literata,Georgia,serif;margin:8px 0 4px}
+.sub,.note{color:var(--mut)}.note{font-size:13px}.tabs{display:flex;gap:6px;margin:16px 0}.tabs button{flex:1}
+button{font:500 14px inherit;font-family:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on,.pri{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}button:disabled{opacity:.5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.row input[type=text]{flex:1}
+.out{font:16px/1.7 Literata,Georgia,serif;white-space:pre-wrap}mark{background:var(--hl);color:inherit}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap}.me{background:var(--bg);margin-left:15%}.ai{border:1px solid var(--line);font-family:Literata,serif}
+.paper{border-top:1px solid var(--line);padding:12px 0}.paper h3{font:600 16px/1.3 Literata,serif;margin:0 0 4px}.paper p{margin:6px 0;font-size:14px}
+a{color:var(--acc)}[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<h1>PaperLens</h1><p class="sub">Browse the latest papers, get key findings, and ask questions.</p>
+<div class="tabs"><button data-t="browse" class="on">Latest papers</button><button data-t="read">Read a paper</button><button data-t="exp">Domain overview</button></div>
+
+<section id="browse"><div class="panel"><div class="row" style="margin:0"><input type="text" id="bq" placeholder="Domain or keyword, e.g. corrosion inhibitor"><button class="pri" id="bgo">Search arXiv</button></div>
+<div class="row" id="chips"></div></div><div class="panel" id="list" hidden></div></section>
+
+<section id="read" hidden><div class="panel"><label><b>Upload a PDF</b> or paste text</label>
+<div class="row"><input type="file" id="file" accept=".pdf,.txt"><span id="fs" class="note"></span></div>
+<textarea id="txt" placeholder="Paste abstract or full paper text…" style="margin-top:10px"></textarea>
+<div class="row"><button class="pri" id="sum">Get key findings</button></div></div>
+<div class="panel" id="sumBox" hidden><div class="out" id="sumOut"></div></div>
+<div class="panel" id="chatBox" hidden><b>Ask about this paper</b><div id="chat"></div>
+<div class="row"><input type="text" id="q" placeholder="e.g. What dataset did they use?"><button class="pri" id="ask">Ask</button></div></div></section>
+
+<section id="exp" hidden><div class="panel"><div class="row" style="margin:0"><input type="text" id="eq" placeholder="Any domain, e.g. self-healing concrete"><button class="pri" id="ego">Get overview</button></div></div>
+<div class="panel" id="expBox" hidden><div class="out" id="expOut"></div><p class="note">AI overview. Check the Latest papers tab for real, current work.</p></div></section>
+</div><script>
+const $=id=>document.getElementById(id);let paper="",hist=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<mark>$1</mark>");
+async function api(p,body,isForm){const r=await fetch(p,{method:"POST",...(isForm?{body}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});if(!r.ok)throw new Error((await r.json()).detail||"Request failed");return r.json()}
+function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["browse","read","exp"].forEach(s=>$(s).hidden=s!==t)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+["corrosion","materials science","structural engineering","concrete","machine learning","renewable energy","environmental engineering"].forEach(d=>{const b=document.createElement("button");b.textContent=d;b.onclick=()=>{$("bq").value=d;browse()};$("chips").append(b)});
+async function browse(){const q=$("bq").value.trim();if(!q)return;const L=$("list");L.hidden=false;L.textContent="Loading latest papers…";
+ try{const ps=await (await fetch("/api/papers?q="+encodeURIComponent(q))).json();if(!ps.length){L.textContent="No papers found. Try a broader keyword.";return}
+ L.innerHTML="";ps.forEach(p=>{const d=document.createElement("div");d.className="paper";
+  d.innerHTML=`<h3>${esc(p.title)}</h3><div class="note">${esc(p.authors.join(", "))} · ${esc(p.published)}</div><p>${esc(p.abstract.slice(0,350))}…</p><div class="row"><button class="pri">Read & ask</button><a href="${esc(p.url)}" target="_blank" rel="noopener">Open on arXiv</a></div>`;
+  d.querySelector("button").onclick=async e=>{e.target.disabled=true;e.target.textContent="Loading full text…";
+   try{const r=p.pdf?await api("/api/extract-url",{url:p.pdf}):{text:p.abstract};$("txt").value=r.text||p.abstract}catch{$("txt").value=p.title+"\n\n"+p.abstract}
+   tab("read");summarize();e.target.disabled=false;e.target.textContent="Read & ask"};L.append(d)})}catch(e){L.textContent="Could not reach arXiv. Try again."}}
+$("bgo").onclick=browse;$("bq").onkeydown=e=>{if(e.key==="Enter")browse()};
+
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("fs").textContent="Reading…";const fd=new FormData();fd.append("file",f);
+ try{$("txt").value=(await api("/api/extract",fd,true)).text;$("fs").textContent="Loaded "+f.name}catch{$("fs").textContent="Could not read file. Paste text instead."}};
+async function summarize(){paper=$("txt").value.trim();if(paper.length<200)return alert("Add more text (at least an abstract).");
+ $("sumBox").hidden=false;$("sumOut").textContent="Reading the paper…";$("sum").disabled=true;hist=[];$("chat").innerHTML="";
+ try{$("sumOut").innerHTML=fmt((await api("/api/summarize",{text:paper})).summary);$("chatBox").hidden=false}catch(e){$("sumOut").textContent=e.message}$("sum").disabled=false}
+$("sum").onclick=summarize;
+$("ask").onclick=async()=>{const q=$("q").value.trim();if(!q||!paper)return;$("q").value="";
+ const add=(c,t)=>{const m=document.createElement("div");m.className="msg "+c;m.textContent=t;$("chat").append(m);return m};
+ add("me",q);const a=add("ai","Thinking…");hist.push({role:"user",content:q});
+ try{const r=(await api("/api/chat",{text:paper,history:hist})).answer;a.textContent=r;hist.push({role:"assistant",content:r})}catch(e){a.textContent=e.message;hist.pop()}};
+$("q").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
+$("ego").onclick=async()=>{const d=$("eq").value.trim();if(!d)return;$("expBox").hidden=false;$("expOut").textContent="Building overview…";
+ try{$("expOut").innerHTML=fmt((await api("/api/overview",{domain:d})).overview)}catch(e){$("expOut").textContent=e.message}};
+</script></body></html>
