@@ -16,53 +16,151 @@ textarea{min-height:120px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:c
 .out{font:16px/1.7 Literata,Georgia,serif;white-space:pre-wrap}mark{background:var(--hl);color:inherit}
 .msg{padding:10px 12px;border-radius:10px;margin:8px 0;white-space:pre-wrap}.me{background:var(--bg);margin-left:15%}.ai{border:1px solid var(--line);font-family:Literata,serif}
 .paper{border-top:1px solid var(--line);padding:12px 0}.paper h3{font:600 16px/1.3 Literata,serif;margin:0 0 4px}.paper p{margin:6px 0;font-size:14px}
-a{color:var(--acc)}[hidden]{display:none!important}
-</style></head><body><div class="wrap">
-<h1>PaperLens</h1><p class="sub">Browse the latest papers, get key findings, and ask questions.</p>
-<div class="tabs"><button data-t="browse" class="on">Latest papers</button><button data-t="read">Read a paper</button><button data-t="exp">Domain overview</button></div>
+a{color:var(--acc)}select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-right:6px}.tldr{background:var(--bg);border-left:3px solid var(--acc);padding:6px 10px;border-radius:4px}.rel{margin-left:18px;border-left:2px solid var(--line);padding-left:12px}[hidden]{display:none!important}
 
-<section id="browse"><div class="panel"><div class="row" style="margin:0"><input type="text" id="bq" placeholder="Domain or keyword, e.g. corrosion inhibitor"><button class="pri" id="bgo">Search arXiv</button></div>
-<div class="row" id="chips"></div></div><div class="panel" id="list" hidden></div></section>
+:root{--navy:#1E2761;--glow:#5B8CFF;--acc2:#7C5CFF}
+@media (prefers-color-scheme:dark){:root{--navy:#0B1030}}
+body{background:radial-gradient(1200px 500px at 80% -10%,color-mix(in srgb,var(--glow) 10%,transparent),transparent),var(--bg)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--navy),#2B3A8C 55%,#3D2C8D);color:#fff;padding:56px 16px 70px;text-align:center}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero-in{position:relative;max-width:760px;margin:0 auto;animation:rise .8s both}
+.logo{display:inline-flex;gap:8px;align-items:center;font-weight:600;letter-spacing:.04em;padding:6px 14px;border:1px solid rgba(255,255,255,.25);border-radius:99px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);font-size:13px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:18px 0 10px;background:linear-gradient(90deg,#fff,#BFD3FF,#fff);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.hero p{color:#D6DEFF;margin:0;font-size:17px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.stats span{font-size:13px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.wrap{margin-top:-40px;position:relative}
+.tabs{background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,30,80,.12)}
+.tabs button{border:0;transition:all .25s}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;box-shadow:0 4px 14px color-mix(in srgb,var(--acc2) 40%,transparent)}
+.pri{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;border:0!important;transition:transform .15s,box-shadow .2s}
+.pri:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px color-mix(in srgb,var(--acc2) 35%,transparent)}
+button{transition:background .2s,transform .15s}button:hover{transform:translateY(-1px)}
+.panel{box-shadow:0 2px 12px rgba(20,30,80,.06);animation:rise .45s both;transition:box-shadow .2s}
+section:not([hidden]) .panel{animation:rise .45s both}
+.paper{animation:rise .5s both;border-radius:10px;padding:14px 10px;margin:0 -10px;transition:background .2s,transform .2s}
+.paper:hover{background:color-mix(in srgb,var(--acc) 6%,transparent);transform:translateX(3px)}
+.msg{animation:pop .3s both}.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+details summary{transition:color .2s}details summary:hover{color:var(--acc)}
+.dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--acc);animation:bounce 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.skel{height:84px;border-radius:10px;margin:10px 0;background:linear-gradient(90deg,var(--bg),color-mix(in srgb,var(--acc) 10%,var(--bg)),var(--bg));background-size:200%;animation:shine 1.2s linear infinite}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:-200% 0}}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-6px);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><header class="hero"><canvas id="net" aria-hidden="true"></canvas><div class="hero-in"><span class="logo">🔬 PaperLens</span>
+<h1>Every research paper, explained.</h1><p>Search journals and preprints from every field, ask questions, and get answers backed by real papers.</p>
+<div class="stats"><span>📚 Hundreds of millions of papers</span><span>🏛️ MIT · Stanford · IITs & more</span><span>🧒 Explained for everyone</span></div></div></header>
+<div class="wrap">
+<div class="tabs"><button data-t="askai" class="on">Ask research AI</button><button data-t="browse">Search papers</button><button data-t="read">Read a paper</button><button data-t="exp">Domain overview</button></div>
+
+<section id="askai"><div class="panel"><b>Ask any research question</b><p class="note" style="margin:4px 0 0">Answers come from real papers, with sources you can open.</p>
+<div id="aichat"></div>
+<div class="row"><input type="text" id="aq" placeholder="e.g. What are the latest ways to stop rebar corrosion in concrete?"><button class="pri" id="ago">Ask</button></div>
+<div class="row"><label class="note" for="alvl">Explain for</label><select id="alvl"><option value="researcher">Researcher</option><option value="student" selected>College student</option><option value="school">School student / kids</option></select><button id="aclear">New chat</button></div></div></section>
+
+<section id="browse" hidden><div class="panel"><div class="row" style="margin:0"><input type="text" id="bq" placeholder="Any topic, e.g. CRISPR, dinosaurs, concrete cracks, black holes"><button class="pri" id="bgo">Search</button></div>
+<div class="row"><select id="src"><option value="all">All sources</option><option value="openalex">Journals (OpenAlex)</option><option value="arxiv">arXiv preprints</option></select>
+<select id="srt"><option value="relevance">Most relevant</option><option value="cited">Most cited</option><option value="recent">Newest</option></select>
+<select id="inst"><option value="">Any institution</option><optgroup label="USA"><option>Massachusetts Institute of Technology</option><option>Stanford University</option><option>Harvard University</option><option>University of California, Berkeley</option><option>Carnegie Mellon University</option><option>California Institute of Technology</option><option>Princeton University</option></optgroup><optgroup label="UK & Europe"><option>University of Oxford</option><option>University of Cambridge</option><option>ETH Zurich</option></optgroup><optgroup label="India"><option>Indian Institute of Technology Bombay</option><option>Indian Institute of Technology Delhi</option><option>Indian Institute of Technology Madras</option><option>Indian Institute of Science</option></optgroup><optgroup label="Asia"><option>Tsinghua University</option><option>National University of Singapore</option><option>University of Tokyo</option></optgroup><optgroup label="Industry labs"><option>Google</option><option>Microsoft</option><option>Meta</option><option>NVIDIA</option></optgroup></select>
+<select id="yr"><option value="">Any year</option><option>2025</option><option>2023</option><option>2020</option><option>2015</option></select>
+<label class="note"><input type="checkbox" id="oa"> Free full text only</label></div>
+<p class="note" style="margin:14px 0 4px">Or browse by field:</p><div id="chips"></div></div><div class="panel" id="list" hidden></div></section>
 
 <section id="read" hidden><div class="panel"><label><b>Upload a PDF</b> or paste text</label>
 <div class="row"><input type="file" id="file" accept=".pdf,.txt"><span id="fs" class="note"></span></div>
 <textarea id="txt" placeholder="Paste abstract or full paper text…" style="margin-top:10px"></textarea>
-<div class="row"><button class="pri" id="sum">Get key findings</button></div></div>
+<div class="row"><label class="note" for="lvl">Explain for</label><select id="lvl"><option value="researcher">Researcher</option><option value="student" selected>College student</option><option value="school">School student / kids</option></select><button class="pri" id="sum">Get key findings</button></div></div>
 <div class="panel" id="sumBox" hidden><div class="out" id="sumOut"></div></div>
 <div class="panel" id="chatBox" hidden><b>Ask about this paper</b><div id="chat"></div>
 <div class="row"><input type="text" id="q" placeholder="e.g. What dataset did they use?"><button class="pri" id="ask">Ask</button></div></div></section>
 
 <section id="exp" hidden><div class="panel"><div class="row" style="margin:0"><input type="text" id="eq" placeholder="Any domain, e.g. self-healing concrete"><button class="pri" id="ego">Get overview</button></div></div>
-<div class="panel" id="expBox" hidden><div class="out" id="expOut"></div><p class="note">AI overview. Check the Latest papers tab for real, current work.</p></div></section>
+<div class="panel" id="expBox" hidden><div class="out" id="expOut"></div><p class="note">AI overview. Check the Search papers tab for real, current work.</p></div></section>
 </div><script>
 const $=id=>document.getElementById(id);let paper="",hist=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<mark>$1</mark>");
 async function api(p,body,isForm){const r=await fetch(p,{method:"POST",...(isForm?{body}:{headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});if(!r.ok)throw new Error((await r.json()).detail||"Request failed");return r.json()}
-function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["browse","read","exp"].forEach(s=>$(s).hidden=s!==t)}
+function tab(t){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["askai","browse","read","exp"].forEach(s=>$(s).hidden=s!==t)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 
-["corrosion","materials science","structural engineering","concrete","machine learning","renewable energy","environmental engineering"].forEach(d=>{const b=document.createElement("button");b.textContent=d;b.onclick=()=>{$("bq").value=d;browse()};$("chips").append(b)});
-async function browse(){const q=$("bq").value.trim();if(!q)return;const L=$("list");L.hidden=false;L.textContent="Loading latest papers…";
- try{const ps=await (await fetch("/api/papers?q="+encodeURIComponent(q))).json();if(!ps.length){L.textContent="No papers found. Try a broader keyword.";return}
- L.innerHTML="";ps.forEach(p=>{const d=document.createElement("div");d.className="paper";
-  d.innerHTML=`<h3>${esc(p.title)}</h3><div class="note">${esc(p.authors.join(", "))} · ${esc(p.published)}</div><p>${esc(p.abstract.slice(0,350))}…</p><div class="row"><button class="pri">Read & ask</button><a href="${esc(p.url)}" target="_blank" rel="noopener">Open on arXiv</a></div>`;
-  d.querySelector("button").onclick=async e=>{e.target.disabled=true;e.target.textContent="Loading full text…";
-   try{const r=p.pdf?await api("/api/extract-url",{url:p.pdf}):{text:p.abstract};$("txt").value=r.text||p.abstract}catch{$("txt").value=p.title+"\n\n"+p.abstract}
-   tab("read");summarize();e.target.disabled=false;e.target.textContent="Read & ask"};L.append(d)})}catch(e){L.textContent="Could not reach arXiv. Try again."}}
-$("bgo").onclick=browse;$("bq").onkeydown=e=>{if(e.key==="Enter")browse()};
+const FIELDS={
+"Civil & Structural":["structural engineering","concrete durability","geotechnical engineering","transportation engineering","water resources engineering","earthquake engineering","construction management"],
+"Mechanical & Aerospace":["mechanical engineering","thermodynamics","fluid mechanics","robotics","additive manufacturing","aerospace engineering","automotive engineering"],
+"Electrical & Electronics":["power systems","electric vehicles","semiconductors","VLSI design","signal processing","wireless communication","control systems"],
+"Computer Science & AI":["machine learning","large language models","computer vision","cybersecurity","data science","quantum computing","software engineering"],
+"Chemical & Materials":["chemical engineering","process engineering","catalysis","corrosion","materials science","nanomaterials","polymers","metallurgy","batteries"],
+"Chemistry":["organic chemistry","inorganic chemistry","physical chemistry","analytical chemistry","green chemistry","electrochemistry","computational chemistry"],
+"Physics & Space":["condensed matter physics","optics and photonics","particle physics","astrophysics","exoplanets","climate physics","quantum physics"],
+"Biology":["molecular biology","genetics","microbiology","ecology","neuroscience","CRISPR gene editing","plant biology","marine biology","evolution"],
+"Biotech & Biomedical":["biotechnology","biomedical engineering","drug discovery","tissue engineering","bioinformatics","medical imaging"],
+"Medicine & Health":["public health","cancer research","cardiology","nutrition","infectious diseases","mental health","vaccines"],
+"Earth & Environment":["climate change","environmental engineering","air pollution","water treatment","renewable energy","solar energy","hydrogen energy","waste management","geology","oceanography"],
+"Agriculture & Food":["agriculture","soil science","food technology","sustainable farming","crop genetics"],
+"Mathematics & Statistics":["applied mathematics","statistics","optimization","number theory","mathematical modelling"],
+"Economics & Business":["economics","finance","marketing","entrepreneurship","supply chain management"],
+"Social Sciences & Education":["psychology","sociology","education","political science","urban planning","linguistics"],
+"Humanities":["history","archaeology","philosophy","literature","Indian history"],
+"Fun picks for kids":["dinosaurs","space exploration","volcanoes","animal behaviour","rainforests","oceans","robots"]};
+const chips=$("chips");chips.style.display="block";
+Object.entries(FIELDS).forEach(([g,ts],i)=>{const det=document.createElement("details");if(i===0)det.open=true;det.style.marginBottom="6px";
+ det.innerHTML=`<summary style="cursor:pointer;font-weight:600;padding:4px 0">${esc(g)} <span class="note">(${ts.length})</span></summary>`;
+ const w=document.createElement("div");w.className="row";w.style.marginTop="4px";
+ ts.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("bq").value=t;browse();$("list").scrollIntoView({behavior:"smooth"})};w.append(b)});
+ det.append(w);chips.append(det)});
+function card(p,box){const d=document.createElement("div");d.className="paper";d.style.animationDelay=Math.min(box.children.length*70,700)+"ms";
+ const meta=[p.year,p.venue].filter(Boolean).map(esc).join(" · ");
+ const cit=p.citations!=null?`<span class="badge">📈 ${p.citations} citations</span>`:"";
+ const free=p.pdf?`<span class="badge">🔓 Free full text</span>`:`<span class="badge">Abstract only</span>`;
+ const body=p.tldr?`<p class="tldr"><b>TL;DR:</b> ${esc(p.tldr)}</p>`:(p.abstract?`<p>${esc(p.abstract.slice(0,300))}…</p>`:`<p class="note">No abstract available.</p>`);
+ d.innerHTML=`<h3>${esc(p.title)}</h3><div class="note">${esc(p.authors.join(", "))}${meta?" · "+meta:""}</div><div style="margin-top:6px">${cit}${free}<span class="badge">${esc(p.source)}</span></div>${body}
+ <div class="row"><button class="pri rd">Read & ask</button>${p.doi?'<button class="rl">Related papers</button>':""}<a href="${esc(p.url||"#")}" target="_blank" rel="noopener">Open source</a></div><div class="rel" hidden></div>`;
+ d.querySelector(".rd").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent=p.pdf?"Loading full text…":"Loading…";
+  let t=p.title+"\n\n"+(p.abstract||"");
+  if(p.pdf){try{t=(await api("/api/extract-url",{url:p.pdf})).text||t}catch{}}
+  $("txt").value=t;tab("read");summarize();b.disabled=false;b.textContent="Read & ask"};
+ const rl=d.querySelector(".rl");if(rl)rl.onclick=async()=>{const R=d.querySelector(".rel");if(!R.hidden){R.hidden=true;return}R.hidden=false;R.textContent="Finding related papers…";
+  try{const r=await fetch("/api/related?doi="+encodeURIComponent(p.doi));if(!r.ok)throw 0;const ps=await r.json();R.innerHTML=ps.length?"":"No related papers found.";ps.forEach(x=>card(x,R))}catch{R.textContent="Related papers unavailable right now. Try again in a minute."}};
+ box.append(d)}
+async function browse(){const q=$("bq").value.trim();if(!q)return;const L=$("list");L.hidden=false;L.innerHTML='<p class="note">Searching millions of papers…</p><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+ const u=new URLSearchParams({q,source:$("src").value,sort:$("srt").value});if($("yr").value)u.set("year",$("yr").value);if($("oa").checked)u.set("oa","true");if($("inst").value)u.set("inst",$("inst").value);
+ try{const ps=await (await fetch("/api/papers?"+u)).json();if(!ps.length){L.textContent="No papers found. Try broader keywords or remove filters.";return}
+ L.innerHTML=`<p class="note">${ps.length} papers</p>`;ps.forEach(p=>card(p,L))}catch{L.textContent="Search failed. Try again."}}
+$("bgo").onclick=browse;
+let ahist=[];
+$("ago").onclick=async()=>{const q=$("aq").value.trim();if(!q)return;$("aq").value="";$("ago").disabled=true;
+ const add=(c,t)=>{const m=document.createElement("div");m.className="msg "+c;m.textContent=t;$("aichat").append(m);return m};
+ add("me",q);const a=add("ai","");a.innerHTML='<span class="dots"><i></i><i></i><i></i></span> <span class="note">Reading papers…</span>';ahist.push({role:"user",content:q});
+ try{const r=await api("/api/ask",{history:ahist,level:$("alvl").value});a.innerHTML=fmt(r.answer).replace(/\[(\d+)\]/g,"<b>[$1]</b>");ahist.push({role:"assistant",content:r.answer});
+  if(r.sources.length){const S=document.createElement("details");S.innerHTML=`<summary class="note" style="cursor:pointer">Sources (${r.sources.length} papers)</summary>`;
+   r.sources.forEach((p,i)=>{const d=document.createElement("div");d.className="note";d.style.margin="6px 0";d.innerHTML=`<b>[${i+1}]</b> <a href="${esc(p.url||"#")}" target="_blank" rel="noopener">${esc(p.title)}</a> · ${esc(String(p.year||""))} · ${esc(p.venue||"")} · ${p.citations??0} citations`;S.append(d)});a.append(S)}}
+ catch(e){a.textContent=e.message;ahist.pop()}
+ $("ago").disabled=false};
+$("aq").onkeydown=e=>{if(e.key==="Enter")$("ago").click()};
+$("aclear").onclick=()=>{ahist=[];$("aichat").innerHTML=""};$("bq").onkeydown=e=>{if(e.key==="Enter")browse()};
 
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("fs").textContent="Reading…";const fd=new FormData();fd.append("file",f);
  try{$("txt").value=(await api("/api/extract",fd,true)).text;$("fs").textContent="Loaded "+f.name}catch{$("fs").textContent="Could not read file. Paste text instead."}};
 async function summarize(){paper=$("txt").value.trim();if(paper.length<200)return alert("Add more text (at least an abstract).");
  $("sumBox").hidden=false;$("sumOut").textContent="Reading the paper…";$("sum").disabled=true;hist=[];$("chat").innerHTML="";
- try{$("sumOut").innerHTML=fmt((await api("/api/summarize",{text:paper})).summary);$("chatBox").hidden=false}catch(e){$("sumOut").textContent=e.message}$("sum").disabled=false}
+ try{$("sumOut").innerHTML=fmt((await api("/api/summarize",{text:paper,level:$("lvl").value})).summary);$("chatBox").hidden=false}catch(e){$("sumOut").textContent=e.message}$("sum").disabled=false}
 $("sum").onclick=summarize;
 $("ask").onclick=async()=>{const q=$("q").value.trim();if(!q||!paper)return;$("q").value="";
  const add=(c,t)=>{const m=document.createElement("div");m.className="msg "+c;m.textContent=t;$("chat").append(m);return m};
- add("me",q);const a=add("ai","Thinking…");hist.push({role:"user",content:q});
- try{const r=(await api("/api/chat",{text:paper,history:hist})).answer;a.textContent=r;hist.push({role:"assistant",content:r})}catch(e){a.textContent=e.message;hist.pop()}};
+ add("me",q);const a=add("ai","");a.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';hist.push({role:"user",content:q});
+ try{const r=(await api("/api/chat",{text:paper,history:hist,level:$("lvl").value})).answer;a.textContent=r;hist.push({role:"assistant",content:r})}catch(e){a.textContent=e.message;hist.pop()}};
 $("q").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
 $("ego").onclick=async()=>{const d=$("eq").value.trim();if(!d)return;$("expBox").hidden=false;$("expOut").textContent="Building overview…";
  try{$("expOut").innerHTML=fmt((await api("/api/overview",{domain:d})).overview)}catch(e){$("expOut").textContent=e.message}};
+
+(function(){const c=$("net"),x=c.getContext("2d");let W,H,P=[];const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){W=c.width=c.offsetWidth*devicePixelRatio;H=c.height=c.offsetHeight*devicePixelRatio;P=Array.from({length:Math.min(70,Math.floor(W/22))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:(Math.random()*2+1)*devicePixelRatio}))}
+function draw(){x.clearRect(0,0,W,H);const L=120*devicePixelRatio;
+ for(const p of P){if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}x.fillStyle="rgba(200,215,255,.9)";x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){x.strokeStyle=`rgba(180,200,255,${(1-d/L)*.5})`;x.lineWidth=devicePixelRatio;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+ if(!still)requestAnimationFrame(draw)}
+size();draw();addEventListener("resize",()=>{size();if(still)draw()})})();
 </script></body></html>
